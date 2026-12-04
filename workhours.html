@@ -104,11 +104,11 @@ body {
 .mo-total { font-size:44px; font-weight:800; color:#fff; letter-spacing:-2px; line-height:1; }
 
 /* CARDS */
-.cards { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:8px 16px 0; }
-.card { background:var(--surface); border-radius:14px; padding:10px 12px 10px; box-shadow:0 1px 4px rgba(0,0,0,0.08); }
-.card-period { font-size:14px; font-weight:700; color:var(--text); margin-bottom:4px; }
-.card-total { font-size:28px; font-weight:800; letter-spacing:-1px; line-height:1; }
-.card-days { font-size:13px; font-weight:600; color:var(--muted); margin-top:2px; }
+.cards { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; padding:8px 16px 0; }
+.card { background:var(--surface); border-radius:12px; padding:8px 8px 8px; box-shadow:0 1px 4px rgba(0,0,0,0.08); min-width:0; }
+.card-period { font-size:12px; font-weight:700; color:var(--text); margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.card-total { font-size:22px; font-weight:800; letter-spacing:-0.5px; line-height:1; white-space:nowrap; }
+.card-days { font-size:11px; font-weight:600; color:var(--muted); margin-top:3px; white-space:nowrap; }
 .unit { font-size:14px; font-weight:600; letter-spacing:0; margin-left:2px; }
 .unit-banner { font-size:16px; font-weight:600; letter-spacing:0; margin-left:3px; opacity:0.85; }
 
@@ -555,7 +555,7 @@ body {
     <div class="card-total" id="c2" style="color:var(--accent2)">0 ч</div>
     <div class="card-days" id="cd2">0 дн.</div>
   </div>
-  <div class="card" style="grid-column:span 2;">
+  <div class="card">
     <div class="card-period" id="cpT">1 — 31</div>
     <div class="card-total" id="cT" style="color:var(--green)">0 ч</div>
     <div class="card-days" id="cdT">0 дн.</div>
