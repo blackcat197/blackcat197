@@ -109,6 +109,11 @@ body {
 .card-period { font-size:14px; font-weight:700; color:var(--text); margin-bottom:4px; }
 .card-total { font-size:28px; font-weight:800; letter-spacing:-1px; line-height:1; }
 .card-days { font-size:13px; font-weight:600; color:var(--muted); margin-top:2px; }
+.card-weeks { display:grid; grid-template-columns:1fr 1fr 1fr; gap:4px; margin-top:6px; padding-top:6px; border-top:1px solid var(--border); font-size:12px; font-weight:700; color:var(--text); text-align:center; }
+.card-weeks .wt { color:var(--muted); }
+.month-sum { margin:8px 16px 0; background:var(--surface); border-radius:14px; padding:10px 14px; display:flex; align-items:center; justify-content:space-between; box-shadow:0 1px 4px rgba(0,0,0,0.08); }
+.month-sum-label { font-size:14px; font-weight:700; color:var(--text); }
+.month-sum-total { font-size:26px; font-weight:800; color:var(--green); letter-spacing:-1px; }
 .unit { font-size:14px; font-weight:600; letter-spacing:0; margin-left:2px; }
 .unit-banner { font-size:16px; font-weight:600; letter-spacing:0; margin-left:3px; opacity:0.85; }
 
@@ -549,13 +554,20 @@ body {
     <div class="card-period">1 — 14</div>
     <div class="card-total" id="c1" style="color:var(--accent)">0 ч</div>
     <div class="card-days" id="cd1">0 дн.</div>
+    <div class="card-weeks"><span id="w1a">1: 0</span><span id="w1b">2: 0</span><span id="w1t" class="wt">0</span></div>
   </div>
   <div class="card">
     <div class="card-period" id="cp2">16 — 31</div>
     <div class="card-total" id="c2" style="color:var(--accent2)">0 ч</div>
     <div class="card-days" id="cd2">0 дн.</div>
+    <div class="card-weeks"><span id="w2a">3: 0</span><span id="w2b">4: 0</span><span id="w2t" class="wt">0</span></div>
   </div>
 
+</div>
+
+<div class="month-sum">
+  <span class="month-sum-label" id="monLbl">Итого за месяц</span>
+  <span class="month-sum-total" id="monTot">0 ч</span>
 </div>
 
 <div class="section">
@@ -1635,6 +1647,13 @@ function getBiweekly(){
 }
 
 // ── RENDER ──
+// Sum of recorded hours for days from..to (inclusive) of the viewed month
+function weekSum(from,to){
+  let s=0;
+  for(let d=from; d<=to; d++){ const h=db[K(cy,cm,d)]; if(h>0) s+=h; }
+  return s;
+}
+
 function render(){
   const L=LANG[lang];
   const tot=dim(cy,cm); // total days in month — works for ALL months ALL years
@@ -1657,6 +1676,18 @@ function render(){
   document.getElementById('cd1').textContent=n1+' '+L.dn;
   document.getElementById('c2').innerHTML=fmt(s2);
   document.getElementById('cd2').textContent=n2+' '+L.dn;
+
+  // Four weeks of the month: 1-7, 8-14 (card 1), 15-21, 22-end (card 2)
+  const wl = lang==='ru' ? 'Нед.' : 'Wk';
+  const w1 = weekSum(1,7), w2 = weekSum(8,14), w3 = weekSum(15,21), w4 = weekSum(22,tot);
+  document.getElementById('w1a').textContent = `${wl}1: ${fmtNum(w1)}`;
+  document.getElementById('w1b').textContent = `${wl}2: ${fmtNum(w2)}`;
+  document.getElementById('w1t').textContent = fmtNum(w1+w2);
+  document.getElementById('w2a').textContent = `${wl}3: ${fmtNum(w3)}`;
+  document.getElementById('w2b').textContent = `${wl}4: ${fmtNum(w4)}`;
+  document.getElementById('w2t').textContent = fmtNum(w3+w4);
+  document.getElementById('monLbl').textContent = lang==='ru' ? 'Итого за месяц' : 'Total for month';
+  document.getElementById('monTot').innerHTML = fmt(s1+s2);
   // section titles hidden
 
   applyLang();
@@ -1679,7 +1710,7 @@ function buildCal(id,from,to){
     top.appendChild(n);
     const bot=document.createElement('div'); bot.className='dc-bot';
     const hh=document.createElement('div'); hh.className='dc-h';
-    hh.textContent=h>0?h.toString().replace('.',','):(h===0?'—':'');
+    hh.textContent=h>0?h.toString().replace('.',','):(h===0?'off':'');
     bot.appendChild(hh);
     c.appendChild(top); c.appendChild(bot);
     c.addEventListener('click',()=>openSheet(d));
